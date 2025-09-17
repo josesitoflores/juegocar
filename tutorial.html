@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial de Controles - Juego de Carreras</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Audio de fondo (se reproduce automáticamente) -->
+    <audio autoplay loop id="bgAudio">
+        <source src="imagenes/TUTORIAL.mp3" type="audio/mpeg">
+        <!-- Si el navegador no soporta audio -->
+
+    </audio>
+
+    <style>
+        /* Estilos generales */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1E1E1E 0%, #2A2A2A 50%, #1E1E1E 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Partículas animadas en el fondo */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(42, 107, 191, 0.3);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 0.8; }
+        }
+
+        /* Contenedor principal */
+        .container {
+            position: relative;
+            z-index: 2;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Encabezado */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideDown 1s ease-out;
+        }
+
+        .title {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #2A6BBF, #34B37C, #F7B500);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(42, 107, 191, 0.3);
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            color: #FFFFFF;
+            font-size: 1.2rem;
+            font-weight: 300;
+            opacity: 0.8;
+        }
+
+        /* Animaciones */
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Secciones de controles */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .control-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* Efecto hover en secciones */
+        .control-section:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(42, 107, 191, 0.2);
+            border-color: rgba(42, 107, 191, 0.3);
+        }
+
+        /* Borde superior decorativo */
+        .control-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #2A6BBF, #34B37C, #F7B500);
+            border-radius: 20px 20px 0 0;
+        }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Área de demostración del auto */
+        .demo-area {
+            position: relative;
+            height: 200px;
+            background: linear-gradient(135deg, #292929 0%, #1a1a1a 100%);
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Líneas de la carretera */
+        .road-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255, 255, 255, 0.1) 10px,
+                    rgba(255, 255, 255, 0.1) 20px
+                );
+            animation: roadMove 2s linear infinite;
+        }
+
+        @keyframes roadMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 20px 0; }
+        }
+
+        /* Estilo del auto */
+        .car {
+            position: absolute;
+            width: 40px;
+            height: 60px;
+            background: linear-gradient(135deg, #F7B500 0%, #FFD700 100%);
+            border-radius: 8px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 
+                0 0 20px rgba(247, 181, 0, 0.4),
+                inset 0 2px 4px rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        /* Detalles del auto */
+        .car::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 20%;
+            right: 20%;
+            height: 20%;
+            background: rgba(72, 72, 72, 0.8);
+            border-radius: 4px;
+        }
+
+        .car::after {
+            content: '';
+            position: absolute;
+            bottom: 10%;
+            left: 20%;
+            right: 20%;
+            height: 20%;
+            background: rgba(72, 72, 72, 0.8);
+            border-radius: 4px;
+        }
+
+        /* Luces del auto */
+        .car-lights {
+            position: absolute;
+            width: 8px;
+            height: 4px;
+            background: #FFFFFF;
+            border-radius: 2px;
+        }
+
+        .front-light-left {
+            top: -2px;
+            left: 6px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+        }
+
+        .front-light-right {
+            top: -2px;
+            right: 6px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+        }
+
+        .back-light-left {
+            bottom: -2px;
+            left: 6px;
+            background: #FF4444;
+            box-shadow: 0 0 10px rgba(255, 68, 68, 0.6);
+        }
+
+        .back-light-right {
+            bottom: -2px;
+            right: 6px;
+            background: #FF4444;
+            box-shadow: 0 0 10px rgba(255, 68, 68, 0.6);
+        }
+
+        /* Animaciones de movimiento */
+        .animate-up { animation: moveUp 2s ease-in-out infinite; }
+        .animate-down { animation: moveDown 2s ease-in-out infinite; }
+        .animate-left { animation: moveLeft 2s ease-in-out infinite; }
+        .animate-right { animation: moveRight 2s ease-in-out infinite; }
+
+        @keyframes moveUp {
+            0%, 100% { transform: translate(-50%, -50%); }
+            50% { transform: translate(-50%, -80%); }
+        }
+
+        @keyframes moveDown {
+            0%, 100% { transform: translate(-50%, -50%); }
+            50% { transform: translate(-50%, -20%); }
+        }
+
+        @keyframes moveLeft {
+            0%, 100% { transform: translate(-50%, -50%); }
+            50% { transform: translate(-80%, -50%); }
+        }
+
+        @keyframes moveRight {
+            0%, 100% { transform: translate(-50%, -50%); }
+            50% { transform: translate(-20%, -50%); }
+        }
+
+        /* Estilos para botones y controles */
+        .direction-label {
+            text-align: center;
+            color: #FFFFFF;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .key-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .key-btn {
+            background: linear-gradient(135deg, #2A6BBF 0%, #1E4A8C 100%);
+            color: #FFFFFF;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 4px 15px rgba(42, 107, 191, 0.3),
+                inset 0 1px 2px rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efecto hover para botones */
+        .key-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 25px rgba(42, 107, 191, 0.4),
+                inset 0 1px 2px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Sección de modos de juego */
+        .players-section {
+            margin-top: 3rem;
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .player-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        /* Botón de regreso */
+        .return-btn {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: linear-gradient(135deg, #34B37C 0%, #2A8B5F 100%);
+            color: #FFFFFF;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 179, 124, 0.3);
+            z-index: 1000;
+        }
+
+        /* Diseño responsivo */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .player-modes {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .return-btn {
+                top: 1rem;
+                left: 1rem;
+                padding: 0.8rem 1.2rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Efectos de brillo */
+        .glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(42, 107, 191, 0.2); }
+            to { box-shadow: 0 0 30px rgba(42, 107, 191, 0.4); }
+        }
+
+        /* Animación de carga */
+        .loading {
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Partículas animadas en el fondo -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Botón de regreso -->
+    <button class="return-btn" onclick="goBack()">
+        ← Volver al Menú
+    </button>
+
+    <div class="container loading">
+        <!-- Encabezado -->
+        <div class="header">
+            <h1 class="title">TUTORIAL DE CONTROLES</h1>
+            <p class="subtitle">Aprende los controles básicos del juego</p>
+        </div>
+
+        <!-- Demostración de controles -->
+        <div class="controls-grid">
+            <!-- Control arriba -->
+            <div class="control-section glow" data-direction="up">
+                <div class="demo-area">
+                    <div class="road-lines"></div>
+                    <div class="car animate-up">
+                        <div class="car-lights front-light-left"></div>
+                        <div class="car-lights front-light-right"></div>
+                        <div class="car-lights back-light-left"></div>
+                        <div class="car-lights back-light-right"></div>
+                    </div>
+                </div>
+                <div class="direction-label">MOVER ADELANTE</div>
+                <div class="key-buttons">
+                    <button class="key-btn">↑</button>
+                    <button class="key-btn">W</button>
+                </div>
+            </div>
+
+            <!-- Control abajo -->
+            <div class="control-section glow" data-direction="down">
+                <div class="demo-area">
+                    <div class="road-lines"></div>
+                    <div class="car animate-down">
+                        <div class="car-lights front-light-left"></div>
+                        <div class="car-lights front-light-right"></div>
+                        <div class="car-lights back-light-left"></div>
+                        <div class="car-lights back-light-right"></div>
+                    </div>
+                </div>
+                <div class="direction-label">MOVER ATRÁS</div>
+                <div class="key-buttons">
+                    <button class="key-btn">↓</button>
+                    <button class="key-btn">S</button>
+                </div>
+            </div>
+
+            <!-- Control izquierda -->
+            <div class="control-section glow" data-direction="left">
+                <div class="demo-area">
+                    <div class="road-lines"></div>
+                    <div class="car animate-left">
+                        <div class="car-lights front-light-left"></div>
+                        <div class="car-lights front-light-right"></div>
+                        <div class="car-lights back-light-left"></div>
+                        <div class="car-lights back-light-right"></div>
+                    </div>
+                </div>
+                <div class="direction-label">MOVER A LA IZQUIERDA</div>
+                <div class="key-buttons">
+                    <button class="key-btn">←</button>
+                    <button class="key-btn">A</button>
+                </div>
+            </div>
+
+            <!-- Control derecha -->
+            <div class="control-section glow" data-direction="right">
+                <div class="demo-area">
+                    <div class="road-lines"></div>
+                    <div class="car animate-right">
+                        <div class="car-lights front-light-left"></div>
+                        <div class="car-lights front-light-right"></div>
+                        <div class="car-lights back-light-left"></div>
+                        <div class="car-lights back-light-right"></div>
+                    </div>
+                </div>
+                <div class="direction-label">MOVER A LA DERECHA</div>
+                <div class="key-buttons">
+                    <button class="key-btn">→</button>
+                    <button class="key-btn">D</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de modos de juego -->
+        <div class="players-section">
+            <div class="player-modes">
+                <!-- Jugador único -->
+                <div class="player-mode">
+                    <h3 class="player-title">🎮 JUGADOR ÚNICO</h3>
+                    <div class="controls-row">
+                        <span class="control-label">Adelante:</span>
+                        <div class="control-keys">
+                            <span class="mini-key">↑</span>
+                            <span class="mini-key">W</span>
+                        </div>
+                    </div>
+                    <div class="controls-row">
+                        <span class="control-label">Atrás:</span>
+                        <div class="control-keys">
+                            <span class="mini-key">↓</span>
+                            <span class="mini-key">S</span>
+                        </div>
+                    </div>
+                    <div class="controls-row">
+                        <span class="control-label">Izquierda:</span>
+                        <div class="control-keys">
+                            <span class="mini-key">←</span>
+                            <span class="mini-key">A</span>
+                        </div>
+                    </div>
+                    <div class="controls-row">
+                        <span class="control-label">Derecha:</span>
+                        <div class="control-keys">
+                            <span class="mini-key">→</span>
+                            <span class="mini-key">D</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multijugador -->
+                <div class="player-mode">
+                    <h3 class="player-title">👥 MULTIJUGADOR</h3>
+                    <div style="margin-bottom: 1.5rem;">
+                        <h4 style="color: #34B37C; margin-bottom: 1rem;">JUGADOR 1:</h4>
+                        <div class="controls-row">
+                            <span class="control-label">Adelante:</span>
+                            <div class="control-keys">
+                                <span class="mini-key">↑</span>
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <span class="control-label">Atrás:</span>
+                            <div class="control-keys">
+                                <span class="mini-key">↓</span>
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <span class="control-label">Izquierda:</span>
+                            <div class="control-keys">
+                                <span class="mini-key">←</span>
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <span class="control-label">Derecha:</span>
+                            <div class="control-keys">
+                                <span class="mini-key">→</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 style="color: #F7B500; margin-bottom: 1rem;">JUGADOR 2:</h4>
+                        <div class="controls-row">
+                            <span class="control-label">Adelante:</span>
+                            <div class="control-keys">
+                                <span class="mini-key">W</span>
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <span class="control-label">Atrás:</span>
+                            <div class="control-keys">
+                                <span class="mini-key">S</span>
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <span class="control-label">Izquierda:</span>
+                            <div class="control-keys">
+                                <span class="mini-key">A</span>
+                            </div>
+                        </div>
+                        <div class="controls-row">
+                            <span class="control-label">Derecha:</span>
+                            <div class="control-keys">
+                                <span class="mini-key">D</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Crear partículas animadas en el fondo
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Configurar el audio de fondo
+        function setupAudio() {
+            const bgAudio = document.getElementById('bgAudio');
+            
+            // Intentar reproducir automáticamente (los navegadores pueden bloquear esto)
+            bgAudio.volume = 0.3; // Volumen más bajo para que no sea molesto
+            
+            // Manejar el error si la reproducción automática falla
+            bgAudio.play().catch(error => {
+                console.log("La reproducción automática falló:", error);
+                // Mostrar un botón de reproducción si es necesario
+            });
+        }
+
+        // Efectos interactivos para las secciones de controles
+        function addInteractiveEffects() {
+            const controlSections = document.querySelectorAll('.control-section');
+            
+            controlSections.forEach(section => {
+                section.addEventListener('mouseenter', () => {
+                    const car = section.querySelector('.car');
+                    car.style.transform = 'translate(-50%, -50%) scale(1.1)';
+                    car.style.boxShadow = '0 0 30px rgba(247, 181, 0, 0.6)';
+                });
+                
+                section.addEventListener('mouseleave', () => {
+                    const car = section.querySelector('.car');
+                    car.style.transform = 'translate(-50%, -50%) scale(1)';
+                    car.style.boxShadow = '0 0 20px rgba(247, 181, 0, 0.4)';
+                });
+            });
+        }
+
+        // Efectos al presionar teclas
+        function addKeyPressEffects() {
+            const keyButtons = document.querySelectorAll('.key-btn');
+            
+            keyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    button.style.transform = 'translateY(-1px) scale(0.95)';
+                    setTimeout(() => {
+                        button.style.transform = 'translateY(-3px) scale(1)';
+                    }, 150);
+                });
+            });
+        }
+
+        // Función para regresar al menú
+        function goBack() {
+            // Agregar animación de salida
+            document.querySelector('.container').style.animation = 'fadeOut 0.5s ease-out forwards';
+            
+            setTimeout(() => {
+                // Navegar de regreso al menú principal
+                if (typeof window !== 'undefined' && window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    // Alternativa si no hay historial
+                    window.location.href = "Main_menu.html";
+                }
+            }, 500);
+        }
+
+        // Demostración con teclado
+        function addKeyboardDemo() {
+            document.addEventListener('keydown', (event) => {
+                const key = event.key.toLowerCase();
+                const keyMappings = {
+                    'arrowup': 'up',
+                    'w': 'up',
+                    'arrowdown': 'down',
+                    's': 'down',
+                    'arrowleft': 'left',
+                    'a': 'left',
+                    'arrowright': 'right',
+                    'd': 'right'
+                };
+
+                const direction = keyMappings[key];
+                if (direction) {
+                    const section = document.querySelector(`[data-direction="${direction}"]`);
+                    if (section) {
+                        section.style.transform = 'translateY(-15px) scale(1.02)';
+                        section.style.boxShadow = '0 25px 50px rgba(42, 107, 191, 0.3)';
+                        
+                        setTimeout(() => {
+                            section.style.transform = 'translateY(-10px) scale(1)';
+                            section.style.boxShadow = '0 20px 40px rgba(42, 107, 191, 0.2)';
+                        }, 200);
+                    }
+                }
+            });
+        }
+
+        // Inicializar todo cuando la página cargue
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            setupAudio();
+            addInteractiveEffects();
+            addKeyPressEffects();
+            addKeyboardDemo();
+            
+            // Animación de carga
+            setTimeout(() => {
+                document.querySelector('.container').classList.remove('loading');
+            }, 100);
+        });
+
+        // Animación de desvanecimiento para salir
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                from { opacity: 1; transform: translateY(0); }
+                to { opacity: 0; transform: translateY(-30px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

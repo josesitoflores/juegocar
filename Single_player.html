@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Carrera Familiar</title>
+    <style type="text/css">
+        /* Estilos generales */
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100vh;
+            background-image: url("https://images.unsplash.com/photo-1502224562085-639556652f33?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #1db6bb;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        #container {
+            position: relative;
+            height: 100vh;
+            width: 25%;
+            left: 35%;
+            background-color: #292929;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Líneas de la carretera */
+        .line_1, .line_2, .line_3, .line_4 {
+            position: absolute;
+            height: 200px;
+            width: 4%;
+            margin-left: 48%;
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .line_1 { top: -150px; }
+        .line_2 { top: 145px; }
+        .line_3 { top: 440px; }
+        .line_4 { top: 735px; }
+
+        .line_5, .line_6 {
+            position: absolute;
+            width: 10px;
+            height: 100%;
+            background: red;
+        }
+
+        .line_6 { margin-left: 98%; }
+
+        /* Estilos de los autos */
+        .car {
+            position: absolute;
+            height: 60px;
+            width: 40px;
+            border-radius: 5px;
+            box-shadow: 0px 1px 8px 0px black;
+        }
+
+        #car {
+            bottom: 8%;
+            left: 60%;
+            background-color: #ffdf5a;
+        }
+
+        .f_glass, .b_glass {
+            position: absolute;
+            height: 20%;
+            width: 60%;
+            margin-left: 20%;
+            background-color: #484848;
+        }
+
+        .f_glass {
+            top: 15%;
+            border-radius: 0px 0px 5px 5px;
+        }
+
+        .b_glass {
+            bottom: 15%;
+            border-radius: 5px 5px 0px 0px;
+        }
+
+        /* Luces de los autos */
+        .f_light_l, .f_light_r, .b_light_l, .b_light_r,
+        .rev_f_light_l, .rev_f_light_r, .rev_b_light_l, .rev_b_light_r {
+            position: absolute;
+            height: 10%;
+            width: 20%;
+        }
+
+        .f_light_l {
+            top: -6%;
+            margin-left: 10%;
+            background-color: #efefef;
+            border-radius: 5px 5px 0px 0px;
+        }
+
+        .f_light_r {
+            top: -6%;
+            margin-left: 70%;
+            background-color: #efefef;
+            border-radius: 5px 5px 0px 0px;
+        }
+
+        .b_light_l {
+            top: 96%;
+            margin-left: 10%;
+            background-color: red;
+            border-radius: 0px 0px 5px 5px;
+        }
+
+        .b_light_r {
+            top: 96%;
+            margin-left: 70%;
+            background-color: red;
+            border-radius: 0px 0px 5px 5px;
+        }
+
+        .rev_f_light_l {
+            top: 96%;
+            margin-left: 10%;
+            background-color: #efefef;
+            border-radius: 0px 0px 5px 5px;
+        }
+
+        .rev_f_light_r {
+            top: 96%;
+            margin-left: 70%;
+            background-color: #efefef;
+            border-radius: 0px 0px 5px 5px;
+        }
+
+        .rev_b_light_l {
+            top: -6%;
+            margin-left: 10%;
+            background-color: red;
+            border-radius: 5px 5px 0px 0px;
+        }
+
+        .rev_b_light_r {
+            top: -6%;
+            margin-left: 70%;
+            background-color: red;
+            border-radius: 5px 5px 0px 0px;
+        }
+
+        /* Neumáticos */
+        .f_tyre_l, .f_tyre_r, .b_tyre_l, .b_tyre_r {
+            position: absolute;
+            height: 20%;
+            width: 10%;
+            background-color: grey;
+        }
+
+        .f_tyre_l {
+            top: 20%;
+            left: -10%;
+            border-radius: 5px 0px 0px 5px;
+        }
+
+        .f_tyre_r {
+            top: 20%;
+            left: 100%;
+            border-radius: 0px 5px 5px 0px;
+        }
+
+        .b_tyre_l {
+            top: 70%;
+            left: -10%;
+            border-radius: 5px 0px 0px 5px;
+        }
+
+        .b_tyre_r {
+            top: 70%;
+            left: 100%;
+            border-radius: 0px 5px 5px 0px;
+        }
+
+        /* Autos enemigos */
+        #car_1 {
+            top: -100px;
+            left: 60%;
+            background-color: red;
+        }
+
+        #car_2 {
+            top: -200px;
+            left: 40%;
+            background-color: blue;
+        }
+
+        #car_3 {
+            top: -350px;
+            left: 50%;
+            background-color: green;
+        }
+
+        /* Panel de reinicio */
+        #restart_div {
+            position: absolute;
+            height: 100%;
+            width: 100%;
+            background-color: rgba(41, 41, 41, 0.9);
+            color: white;
+            font-family: sans-serif;
+            font-size: 40px;
+            text-align: center;
+            display: none;
+            z-index: 100;
+        }
+
+        #restart {
+            border: none;
+            padding: 25px;
+            color: white;
+            background-color: #8a64ff;
+            font-size: 30px;
+            margin-top: 30%;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #restart:hover {
+            background-color: #6a4fcc;
+            transform: scale(1.05);
+        }
+
+        .small_text {
+            font-size: 15px;
+            color: #ccc;
+        }
+
+        /* Tabla de puntuación */
+        #score_div {
+            position: absolute;
+            margin-top: 20%;
+            margin-left: 10%;
+            font-size: 35px;
+            background-color: white;
+            color: #454545;
+            padding: 10px;
+            box-shadow: 4px 4px 0px 1px #808080;
+            border-radius: 5px;
+            z-index: 10;
+        }
+
+        /* Botón de regreso */
+        .return {
+            position: absolute;
+            padding: 15px 25px;
+            font-size: 24px;
+            text-align: center;
+            cursor: pointer;
+            outline: none;
+            color: red;
+            background-color: rgb(235, 235, 34);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 9px #999;
+            top: 1%;
+            left: 1%;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .return:hover {
+            background-color: #3e8e41;
+            color: white;
+        }
+
+        .return:active {
+            background-color: #3e8e41;
+            box-shadow: 0 5px #666;
+            transform: translateY(4px);
+        }
+
+        /* Panel de victoria */
+        #win_div {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 0 30px gold;
+            width: 80%;
+            max-width: 500px;
+        }
+        
+        #win_div h2 {
+            color: gold;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+        }
+        
+        #win_div p {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        #win_div .family-message {
+            font-style: italic;
+            color: #ffdf5a;
+            margin: 20px 0;
+            font-size: 1.8em;
+        }
+        
+        #win_btn {
+            background: gold;
+            color: black;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        #win_btn:hover {
+            background: #ffd700;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px gold;
+        }
+        
+        /* Confeti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0.8;
+            animation: confetti-fall 5s linear infinite;
+            z-index: 999;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        
+        /* Botón de inicio */
+        #startButton {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 15px 30px;
+            font-size: 20px;
+            background-color: #8a64ff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+        
+        #startButton:hover {
+            background-color: #6a4fcc;
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Tabla de puntuación -->
+    <div id="score_div">
+        KILÓMETROS <span id="score">0</span>
+    </div>
+    
+    <!-- Contenedor principal del juego -->
+    <div id="container">
+        <!-- Marcas de carretera -->
+        <div class="line_1"></div>
+        <div class="line_2"></div>
+        <div class="line_3"></div>
+        <div class="line_4"></div>
+        <div class="line_5"></div>
+        <div class="line_6"></div>
+        
+        <!-- Auto del jugador -->
+        <div id="car" class="car">
+            <div class="f_glass"></div>
+            <div class="b_glass"></div>
+            <div class="f_light_l"></div>
+            <div class="f_light_r"></div>
+            <div class="b_light_l"></div>
+            <div class="b_light_r"></div>
+            <div class="f_tyre_l"></div>
+            <div class="f_tyre_r"></div>
+            <div class="b_tyre_l"></div>
+            <div class="b_tyre_r"></div>
+        </div>
+        
+        <!-- Autos enemigos -->
+        <div id="car_1" class="car">
+            <div class="f_glass"></div>
+            <div class="b_glass"></div>
+            <div class="rev_f_light_l"></div>
+            <div class="rev_f_light_r"></div>
+            <div class="rev_b_light_l"></div>
+            <div class="rev_b_light_r"></div>
+            <div class="f_tyre_l"></div>
+            <div class="f_tyre_r"></div>
+            <div class="b_tyre_l"></div>
+            <div class="b_tyre_r"></div>
+        </div>
+        <div id="car_2" class="car">
+            <div class="f_glass"></div>
+            <div class="b_glass"></div>
+            <div class="rev_f_light_l"></div>
+            <div class="rev_f_light_r"></div>
+            <div class="rev_b_light_l"></div>
+            <div class="rev_b_light_r"></div>
+            <div class="f_tyre_l"></div>
+            <div class="f_tyre_r"></div>
+            <div class="b_tyre_l"></div>
+            <div class="b_tyre_r"></div>
+        </div>
+        <div id="car_3" class="car">
+            <div class="f_glass"></div>
+            <div class="b_glass"></div>
+            <div class="rev_f_light_l"></div>
+            <div class="rev_f_light_r"></div>
+            <div class="rev_b_light_l"></div>
+            <div class="rev_b_light_r"></div>
+            <div class="f_tyre_l"></div>
+            <div class="f_tyre_r"></div>
+            <div class="b_tyre_l"></div>
+            <div class="b_tyre_r"></div>
+        </div>
+        
+        <!-- Panel de reinicio -->
+        <div id="restart_div">
+            <button id="restart">
+                <p>¡PERDISTE!</p>
+                <small class="small_text">(Presiona Enter para reiniciar)</small>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Botón de inicio (aparece al cargar la página) -->
+    <button id="startButton">Comenzar Juego</button>
+    
+    <!-- Botón de regreso -->
+    <button id="return" class="return">↵ Volver</button>
+    
+    <!-- Panel de victoria -->
+    <div id="win_div">
+        <h2>¡FELICIDADES!</h2>
+        <p>Has completado la carrera</p>
+        <p class="family-message">"La familia es primero"</p>
+        <p>Puntuación final: <span id="final_score" style="color: gold;">0</span></p>
+        <button id="win_btn">Jugar de nuevo</button>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Confeti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
+    
+    <!-- Audio -->
+    <audio id="backgroundMusic" loop>
+        <source src="imagenes/Teriyaki Boyz - Tokyo Drift (REMIX) Transformers [4K](MP3_160K).mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="crashSound">
+        <source src="imagenes/perdiste.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="winSound">
+        <source src="imagenes/ganaste.mp3" type="audio/mpeg">
+    </audio>
+
+    <script type="text/javascript">
+        $(function () {
+            // Variables del juego
+            var anim_id;
+            var container = $('#container'),
+                car = $('#car'),
+                car_1 = $('#car_1'),
+                car_2 = $('#car_2'),
+                car_3 = $('#car_3'),
+                line_1 = $('.line_1'),
+                line_2 = $('.line_2'),
+                line_3 = $('.line_3'),
+                line_4 = $('.line_4'),
+                line_5 = $('.line_5'),
+                line_6 = $('.line_6'),
+                restart_div = $('#restart_div'),
+                restart_btn = $('#restart'),
+                score = $('#score'),
+                win_div = $('#win_div'),
+                win_btn = $('#win_btn'),
+                final_score = $('#final_score'),
+                startButton = $('#startButton');
+            
+            // Elementos de audio
+            var backgroundMusic = document.getElementById('backgroundMusic');
+            var crashSound = document.getElementById('crashSound');
+            var winSound = document.getElementById('winSound');
+            
+            // Configurar volumen
+            backgroundMusic.volume = 0.3;
+            crashSound.volume = 0.7;
+            winSound.volume = 0.7;
+            
+            // Estado del juego (inicialmente pausado)
+            var game_started = false;
+            var game_over = false;
+            var game_won = false;
+            var score_counter = 1;
+            var base_speed = 5;
+            var speed = base_speed;
+            var line_speed = 2;
+            var move_right = false;
+            var move_left = false;
+            var move_up = false;
+            var move_down = false;
+            
+            // Mostrar botón de inicio al cargar
+            startButton.show();
+            
+            // Iniciar el juego cuando se hace clic en el botón de inicio
+            startButton.click(function() {
+                startGame();
+            });
+            
+            // Función para iniciar el juego
+            function startGame() {
+                game_started = true;
+                startButton.hide();
+                
+                // Reproducir música de fondo
+                backgroundMusic.play().catch(function(error) {
+                    console.log("La reproducción automática falló: " + error);
+                });
+                
+                // Iniciar el bucle del juego
+                anim_id = requestAnimationFrame(repeat);
+            }
+            
+            // Control del teclado
+            $(document).on('keydown', function (e) {
+                if (game_started && game_over === false && game_won === false) {
+                    var key = e.keyCode;
+                    if (key === 37 && move_left === false) { // Izquierda
+                        move_left = requestAnimationFrame(left);
+                    } else if (key === 39 && move_right === false) { // Derecha
+                        move_right = requestAnimationFrame(right);
+                    } else if (key === 38 && move_up === false) { // Arriba
+                        move_up = requestAnimationFrame(up);
+                    } else if (key === 40 && move_down === false) { // Abajo
+                        move_down = requestAnimationFrame(down);
+                    } else if (key === 13 && (game_over || game_won)) { // Enter para reiniciar
+                        location.reload();
+                    }
+                }
+            });
+            
+            $(document).on('keyup', function (e) {
+                if (game_started && game_over === false && game_won === false) {
+                    var key = e.keyCode;
+                    if (key === 37) {
+                        cancelAnimationFrame(move_left);
+                        move_left = false;
+                    } else if (key === 39) {
+                        cancelAnimationFrame(move_right);
+                        move_right = false;
+                    } else if (key === 38) {
+                        cancelAnimationFrame(move_up);
+                        move_up = false;
+                    } else if (key === 40) {
+                        cancelAnimationFrame(move_down);
+                        move_down = false;
+                    }
+                }
+            });
+            
+            // Funciones de movimiento
+            function left() {
+                if (game_started && game_over === false && game_won === false && parseInt(car.css('left')) > line_width_l) {
+                    car.css('left', parseInt(car.css('left')) - 5);
+                    move_left = requestAnimationFrame(left);
+                }
+            }
+            
+            function right() {
+                if (game_started && game_over === false && game_won === false && parseInt(car.css('left')) < container_width - car_width - line_width_r) {
+                    car.css('left', parseInt(car.css('left')) + 5);
+                    move_right = requestAnimationFrame(right);
+                }
+            }
+            
+            function up() {
+                if (game_started && game_over === false && game_won === false && parseInt(car.css('top')) > 10) {
+                    car.css('top', parseInt(car.css('top')) - 3);
+                    move_up = requestAnimationFrame(up);
+                }
+            }
+            
+            function down() {
+                if (game_started && game_over === false && game_won === false && parseInt(car.css('top')) < container_height - car_height - 10) {
+                    car.css('top', parseInt(car.css('top')) + 3);
+                    move_down = requestAnimationFrame(down);
+                }
+            }
+            
+            // Bucle principal del juego
+            function repeat() {
+                if (game_started && game_over === false && game_won === false) {
+                    // Detectar colisiones
+                    if (collision(car, car_1) || collision(car, car_2) || collision(car, car_3)) {
+                        stop_the_game();
+                        return;
+                    }
+                    
+                    // Actualizar puntuación
+                    score_counter++;
+                    var currentScore = parseInt(score.text());
+                    
+                    if (score_counter % 20 == 0) {
+                        currentScore += 1;
+                        score.text(currentScore);
+                    }
+                    
+                    // Aumentar dificultad
+                    if (currentScore === 50) {
+                        speed = base_speed + 2;
+                        line_speed += 1;
+                    }
+                    
+                    // Verificar victoria
+                    if (currentScore >= 100) {
+                        win_the_game();
+                        return;
+                    }
+                    
+                    // Mover elementos del juego
+                    car_down(car_1);
+                    car_down(car_2);
+                    car_down(car_3);
+                    line_down(line_1);
+                    line_down(line_2);
+                    line_down(line_3);
+                    line_down(line_4);
+                    
+                    anim_id = requestAnimationFrame(repeat);
+                }
+            }
+            
+            // Mover autos enemigos hacia abajo
+            function car_down(car) {
+                var car_current_top = parseInt(car.css('top'));
+                if (car_current_top > container_height) {
+                    car_current_top = -200;
+                    var car_left = line_width_l + Math.random() * (container_width - car_width - line_width_l - line_width_r);
+                    car.css('left', car_left);
+                }
+                car.css('top', car_current_top + speed);
+            }
+            
+            // Mover líneas de la carretera
+            function line_down(line) {
+                var line_current_top = parseInt(line.css('top'));
+                if (line_current_top > container_height) {
+                    line_current_top = -200;
+                }
+                line.css('top', line_current_top + line_speed);
+            }
+            
+            // Reiniciar el juego
+            restart_btn.click(function () {
+                location.reload();
+            });
+            
+            win_btn.click(function() {
+                location.reload();
+            });
+            
+            // Finalizar el juego por colisión
+            function stop_the_game() {
+                game_over = true;
+                backgroundMusic.pause();
+                crashSound.play();
+                cancelAnimationFrame(anim_id);
+                cancelAnimationFrame(move_right);
+                cancelAnimationFrame(move_left);
+                cancelAnimationFrame(move_up);
+                cancelAnimationFrame(move_down);
+                restart_div.slideDown();
+                restart_btn.focus();
+            }
+            
+            // Finalizar el juego por victoria
+            function win_the_game() {
+                game_won = true;
+                backgroundMusic.pause();
+                winSound.play();
+                cancelAnimationFrame(anim_id);
+                cancelAnimationFrame(move_right);
+                cancelAnimationFrame(move_left);
+                cancelAnimationFrame(move_up);
+                cancelAnimationFrame(move_down);
+                
+                // Mostrar puntuación final
+                var currentScore = parseInt(score.text());
+                final_score.text(currentScore);
+                
+                win_div.slideDown();
+                win_btn.focus();
+                
+                // Crear confeti
+                createConfetti();
+            }
+            
+            // Crear efecto de confeti
+            function createConfetti() {
+                if (typeof confetti === 'function') {
+                    // Configuración del confeti
+                    var confettiSettings = { 
+                        particleCount: 150, 
+                        spread: 70, 
+                        origin: { y: 0.6 },
+                        colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff']
+                    };
+                    
+                    // Disparar confeti desde diferentes ángulos
+                    confetti(confettiSettings);
+                    
+                    confetti({
+                        ...confettiSettings,
+                        angle: 60,
+                        origin: { x: 0, y: 0.6 }
+                    });
+                    
+                    confetti({
+                        ...confettiSettings,
+                        angle: 120,
+                        origin: { x: 1, y: 0.6 }
+                    });
+                    
+                    // Continuar el confeti por un tiempo
+                    var duration = 3000;
+                    var end = Date.now() + duration;
+                    
+                    (function frame() {
+                        if (game_won) {
+                            confetti({
+                                particleCount: 5,
+                                angle: Math.random() * 180 - 90,
+                                spread: Math.random() * 50 + 50,
+                                origin: { x: Math.random(), y: 0.6 }
+                            });
+                            
+                            if (Date.now() < end) {
+                                requestAnimationFrame(frame);
+                            }
+                        }
+                    }());
+                } else {
+                    // Versión alternativa simple
+                    var colors = ['#f00', '#0f0', '#00f', '#ff0', '#f0f', '#0ff', '#fff'];
+                    var confettiCount = 150;
+                    
+                    for (let i = 0; i < confettiCount; i++) {
+                        setTimeout(() => {
+                            var confetti = document.createElement('div');
+                            confetti.className = 'confetti';
+                            confetti.style.left = Math.random() * 100 + 'vw';
+                            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                            confetti.style.width = Math.random() * 10 + 5 + 'px';
+                            confetti.style.height = Math.random() * 10 + 5 + 'px';
+                            confetti.style.animationDuration = Math.random() * 3 + 2 + 's';
+                            
+                            if (Math.random() > 0.5) {
+                                confetti.style.borderRadius = '50%';
+                            }
+                            
+                            document.body.appendChild(confetti);
+                            
+                            setTimeout(() => {
+                                confetti.remove();
+                            }, 5000);
+                        }, Math.random() * 2000);
+                    }
+                }
+            }
+            
+            // Detectar colisiones
+            function collision($div1, $div2) {
+                var x1 = $div1.offset().left,
+                    y1 = $div1.offset().top,
+                    h1 = $div1.outerHeight(true),
+                    w1 = $div1.outerWidth(true),
+                    b1 = y1 + h1,
+                    r1 = x1 + w1,
+                    x2 = $div2.offset().left,
+                    y2 = $div2.offset().top,
+                    h2 = $div2.outerHeight(true),
+                    w2 = $div2.outerWidth(true),
+                    b2 = y2 + h2,
+                    r2 = x2 + w2;
+                
+                return !(b1 < y2 || y1 > b2 || r1 < x2 || x1 > r2);
+            }
+            
+            // Medidas del juego (se calculan después de que se inicia el juego)
+            var container_left = parseInt(container.css('left')),
+                container_width = parseInt(container.width()),
+                container_height = parseInt(container.height()),
+                car_width = parseInt(car.width()),
+                car_height = parseInt(car.height()),
+                line_width_l = parseInt(line_5.width()),
+                line_width_r = parseInt(line_6.width());
+        });
+    </script>
+    
+    <!-- Script para el botón de regreso -->
+    <script type="text/javascript">
+        document.getElementById("return").onclick = function () {
+            // Guardar la puntuación antes de redirigir
+            var currentScore = parseInt(document.getElementById("score").textContent);
+            localStorage.setItem('lastScore', currentScore);
+            
+            // Redirigir a la página de niveles
+            window.location.href = "niveles.html";
+        };
+    </script>
+</body>
+</html>

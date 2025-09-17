@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Competición de Coche | Carreras Épicas</title>
+    <style>
+        :root {
+            --primary-color: #ffd700;
+            --primary-hover: #ff9900;
+            --secondary-color: #fff200;
+            --text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+            --transition-speed: 0.4s;
+        }
+        
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: #000 url('imagenes/wp8357398-1366x768-cars-wallpapers.jpg') no-repeat center center;
+            background-size: cover;
+            color: white;
+        }
+
+        /* Video de fondo optimizado con capa de respaldo */
+        #background-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        #background-video.loaded {
+            opacity: 1;
+        }
+
+        /* Pantalla de inicio */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.95));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 1s ease;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--primary-color);
+            text-shadow: var(--text-shadow);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        #start-button {
+            font-size: 1.5rem;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(145deg, var(--primary-color), #ffc800);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #start-button:hover {
+            background: linear-gradient(145deg, var(--primary-hover), #e6b800);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 153, 0, 0.6);
+        }
+
+        #start-button:active {
+            transform: translateY(1px);
+        }
+
+        #start-button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        #start-button:hover::after {
+            transform: translateX(0);
+        }
+
+        /* Menú principal */
+        #menu {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 800px;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #menu.show {
+            opacity: 1;
+        }
+
+        .menu-title {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            text-shadow: var(--text-shadow);
+            margin-bottom: 2.5rem;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .menu-button {
+            margin: 0.8rem 0;
+            padding: 1rem;
+            font-size: 1.2rem;
+            background: rgba(255, 242, 0, 0.9);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-button:hover {
+            background: rgba(62, 142, 65, 0.9);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .menu-button:active {
+            transform: translateY(1px);
+        }
+
+        .menu-button i {
+            margin-right: 10px;
+        }
+
+        /* Efecto de neón para títulos */
+        .neon-text {
+            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px #fff, 
+                         0 0 20px var(--primary-color), 0 0 35px var(--primary-color), 
+                         0 0 40px var(--primary-color), 0 0 50px var(--primary-color), 
+                         0 0 75px var(--primary-color);
+            animation: neon-flicker 1.5s infinite alternate;
+        }
+
+        @keyframes neon-flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px #fff, 
+                             0 0 20px var(--primary-color), 0 0 35px var(--primary-color), 
+                             0 0 40px var(--primary-color), 0 0 50px var(--primary-color), 
+                             0 0 75px var(--primary-color);
+            }
+            20%, 24%, 55% {        
+                text-shadow: none;
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .logo, .menu-title {
+                font-size: 2.5rem;
+            }
+            
+            #start-button {
+                font-size: 1.2rem;
+                padding: 0.8rem 2rem;
+            }
+            
+            .menu-button {
+                font-size: 1rem;
+                padding: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Video de fondo optimizado -->
+    <video id="background-video" autoplay muted loop playsinline>
+        <source src="imagenes/Grits - My Life Be Like_Ohh Ahh (2Pac _ Xzibit Remix) _ Tokyo Drift(720P_HD).mp4" type="video/mp4">
+        Tu navegador no soporta videos HTML5.
+    </video>
+
+    <!-- Pantalla de inicio -->
+    <div id="overlay">
+        <div class="logo neon-text">🚗 COMPETICIÓN DE COCHE</div>
+        <button id="start-button">🎧 Iniciar Carrera</button>
+    </div>
+
+    <!-- Menú principal -->
+    <div id="menu">
+        <h1 class="menu-title neon-text">🏁 MENÚ PRINCIPAL</h1>
+        <div class="menu-buttons">
+            <button class="menu-button" onclick="location.href='niveles.html'">
+                <i>🎮</i> MODO CARRERA
+            </button>
+            <button class="menu-button" onclick="location.href='multi_player.html'">
+                <i>👥</i> 2 JUGADORES
+            </button>
+            <button class="menu-button" onclick="location.href='tutorial.html'">
+                <i>📘</i> CÓMO JUGAR
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('background-video');
+            const overlay = document.getElementById('overlay');
+            const menu = document.getElementById('menu');
+            const startButton = document.getElementById('start-button');
+            
+            // Añadir control de errores para el video
+            video.addEventListener('error', function() {
+                console.error("Error al cargar el video:", video.error);
+                // El fondo de respaldo ya está establecido en CSS
+            });
+            
+            // Cargar el video correctamente
+            video.addEventListener('loadeddata', function() {
+                video.classList.add('loaded');
+                
+                // Forzar la carga de metadatos para mejor reproducción
+                if (video.readyState >= 2) {
+                    video.play().catch(e => console.log("Autoplay prevented:", e));
+                }
+            });
+            
+            // Verificar si el video se carga correctamente
+            setTimeout(function() {
+                if (video.readyState < 2) { // 0-1 significa no hay datos suficientes
+                    console.warn("El video no se cargó correctamente, usando imagen de fondo");
+                }
+            }, 3000);
+            
+            // Manejar el botón de inicio
+            startButton.addEventListener('click', function() {
+                try {
+                    video.muted = false;
+                    video.play().then(() => {
+                        overlay.style.opacity = '0';
+                        setTimeout(() => {
+                            overlay.style.display = 'none';
+                            menu.style.display = 'flex';
+                            setTimeout(() => menu.classList.add('show'), 50);
+                        }, 1000);
+                    }).catch(e => {
+                        console.warn("Reproducción con sonido falló:", e);
+                        // Continuar aunque falle el sonido
+                        overlay.style.opacity = '0';
+                        setTimeout(() => {
+                            overlay.style.display = 'none';
+                            menu.style.display = 'flex';
+                            setTimeout(() => menu.classList.add('show'), 50);
+                        }, 1000);
+                    });
+                } catch (err) {
+                    console.error("Error al iniciar:", err);
+                }
+            });
+            
+            // Precargar las páginas vinculadas
+            function preloadPages() {
+                const pages = ['niveles.html', 'multi_player.html', 'tutorial.html'];
+                pages.forEach(page => {
+                    const link = document.createElement('link');
+                    link.rel = 'prefetch';
+                    link.href = page;
+                    document.head.appendChild(link);
+                });
+            }
+            
+            // Iniciar precarga después de un breve retraso
+            setTimeout(preloadPages, 2000);
+            
+            // Manejar cambios de tamaño para mantener la calidad del video
+            window.addEventListener('resize', function() {
+                video.style.width = '100vw';
+                video.style.height = '100vh';
+            });
+        });
+    </script>
+</body>
+</html>
